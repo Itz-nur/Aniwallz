@@ -262,7 +262,13 @@
     searchStatus.textContent = append ? 'Loading more wallpapers...' : 'Searching safe anime wallpapers...';
     try{
       const response = await fetch(`/api/wallhaven/search?${params}`);
-      if(!response.ok) throw new Error(`Wallhaven returned HTTP ${response.status}`);
+      if(!response.ok){
+        const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
+        if(response.status === 404 && !isWallhavenResponse){
+          throw new Error('The search API is not running here. Run `npm start` in the project folder, then open http://localhost:3000.');
+        }
+        throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
+      }
       const result = await response.json();
       if(!Array.isArray(result.data)) throw new Error('Wallhaven returned an unexpected response');
       if(searchId !== latestSearch) return;
@@ -278,7 +284,7 @@
         : `No matching anime wallpapers${fourKOnly.checked ? ' at 4K+' : ''}. Try another search or turn off the 4K filter.`;
     }catch(error){
       if(searchId !== latestSearch) return;
-      searchStatus.textContent = `Search failed: ${error.message}. Check your connection and try again.`;
+      searchStatus.textContent = `Search failed: ${error.message}${error.message === 'Failed to fetch' ? '. Check your connection and try again.' : ''}`;
       loadMore.hidden = true;
     }finally{
       if(searchId === latestSearch){

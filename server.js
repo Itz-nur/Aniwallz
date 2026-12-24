@@ -56,7 +56,8 @@ async function handleWallhavenSearch(request, response, requestUrl){
     response.writeHead(upstream.status,{
       'Content-Type':'application/json; charset=utf-8',
       'Cache-Control':'no-store',
-      'X-Content-Type-Options':'nosniff'
+      'X-Content-Type-Options':'nosniff',
+      'X-Aniwallz-Proxy':'wallhaven'
     });
     response.end(body);
   }catch(error){
