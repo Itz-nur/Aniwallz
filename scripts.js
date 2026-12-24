@@ -1,11 +1,11 @@
   const root = document.documentElement;
   const themeToggle = document.getElementById('themeToggle');
-  const toggleKnob = document.getElementById('toggleKnob');
   let theme = 'dark';
   themeToggle.addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', theme);
-    toggleKnob.textContent = theme === 'dark' ? '☀' : '🌙';
+    themeToggle.setAttribute('aria-label',`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
+    themeToggle.setAttribute('aria-pressed',String(theme === 'light'));
   });
 
   const filters = document.getElementById('filters');
@@ -16,6 +16,9 @@
     btn.addEventListener('click', () => {
       segmented.querySelectorAll('button').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      segmented.querySelectorAll('button').forEach(button => {
+        button.setAttribute('aria-pressed',String(button === btn));
+      });
       const target = btn.dataset.target;
       segmented.dataset.active = target;
       gridMobile.classList.toggle('visible', target === 'mobile');
@@ -79,8 +82,9 @@
             <span class="art-kanji jp">${w.kanji}</span>
           </div>
           <div class="art-actions">
-            <a class="icon-btn" title="Download" href="${w.image}" download="${w.title.replace(/\s+/g,'_')}.jpg">⬇</a>
-            <button class="icon-btn" title="Save">♥</button>
+            <a class="icon-btn" aria-label="Download ${w.title}" title="Download wallpaper" href="${w.image}" download="${w.title.replace(/\s+/g,'_')}.jpg">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m-4-4 4 4 4-4M3.5 14.5v2h13v-2"></path></svg>
+            </a>
           </div>
         </div>
       </div>` : `
@@ -91,8 +95,9 @@
               <span class="art-kanji jp">${w.kanji}</span>
             </div>
             <div class="art-actions">
-              <a class="icon-btn" title="Download" href="${w.image}" download="${w.title.replace(/\s+/g,'_')}.jpg">⬇</a>
-              <button class="icon-btn" title="Save">♥</button>
+              <a class="icon-btn" aria-label="Download ${w.title}" title="Download wallpaper" href="${w.image}" download="${w.title.replace(/\s+/g,'_')}.jpg">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m-4-4 4 4 4-4M3.5 14.5v2h13v-2"></path></svg>
+              </a>
             </div>
           </div>
         </div>
@@ -209,7 +214,7 @@
     download.download = `aniwallz-${w.id || 'wallpaper'}.${extension}`;
     download.title = 'Download original wallpaper';
     download.setAttribute('aria-label','Download original wallpaper');
-    download.textContent = '⬇';
+    download.innerHTML = '<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2.5v10m-4-4 4 4 4-4M3.5 14.5v2h13v-2"></path></svg>';
     actions.appendChild(download);
     frame.appendChild(actions);
     card.appendChild(shell);

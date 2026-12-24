@@ -1,77 +1,146 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANIWALLZ — Wallpapers for the Obsessed</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10120f">
+  <meta name="description" content="Discover and download high-resolution anime wallpapers for desktop and mobile.">
+  <title>ANIWALLZ — Anime Wallpaper Archive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Aniwallz home">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span>ANIWALLZ<span class="brand-period">.</span></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#gallery">Discover</a>
+      <a href="#search">Search</a>
+      <a href="#about">About</a>
+    </nav>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark theme">
+      <span id="toggleKnob" class="theme-symbols" aria-hidden="true">
+        <svg class="sun-icon" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+        </svg>
+        <svg class="moon-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M20.2 15.2A8.6 8.6 0 0 1 8.8 3.8 8.7 8.7 0 1 0 20.2 15.2Z"></path>
+        </svg>
+      </span>
+    </button>
+  </header>
 
-<header>
-  <div class="logo">
-    <div class="logo-mark">ア</div>
-    <span class="logo-text">ANIWALLZ</span>
-  </div>
-  <nav>
-    <a href="#gallery">Gallery</a>
-    <a href="#">Trending</a>
-  </nav>
-  <button class="theme-toggle" id="themeToggle" aria-label="Toggle light and dark theme">
-    <span class="toggle-knob" id="toggleKnob">☀</span>
-  </button>
-</header>
+  <main>
+    <section class="hero page-width" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="status-dot"></span> THE ANIME WALLPAPER ARCHIVE</p>
+        <h1 id="heroTitle">A better view<br>of <span>your world.</span></h1>
+        <p class="hero-description">Find the frame that feels like yours. Explore anime art in crisp resolution, made for every screen.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#gallery">
+            Explore collection
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"></path></svg>
+          </a>
+          <span class="hero-caption">CURATED FOR YOUR SCREEN</span>
+        </div>
+        <div class="hero-stats" aria-label="Collection details">
+          <div><strong>4K</strong><span>quality ready</span></div>
+          <div><strong>02</strong><span>screen formats</span></div>
+          <div><strong>∞</strong><span>worlds to explore</span></div>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Featured anime wallpaper artwork">
+        <div class="hero-art-main">
+          <img src="images/Gojo.jpg" alt="Featured anime artwork" fetchpriority="high">
+          <span class="art-index">FEATURED / 001</span>
+          <span class="art-title">Limitless<br><b>energy.</b></span>
+        </div>
+        <div class="hero-art-side">
+          <img src="images/ZORO.jpg" alt="Zoro anime wallpaper">
+          <span class="side-label">01 / STRAW HAT</span>
+        </div>
+        <div class="hero-art-stamp" aria-hidden="true">AW<br><span>ARCHIVE</span></div>
+        <span class="hero-art-note">A LITTLE OBSESSED<br>WITH THE DETAILS</span>
+      </div>
+    </section>
 
-<section class="hero">
-  <div class="halftone"></div>
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <span class="eyebrow"><span class="jp">壁紙</span> Your mobile wallpaper drop</span>
-  <h1 class="display">Wallpapers for<br>the <span class="grad">obsessed.</span></h1>
-  <p>Naruto, Solo Leveling, Zoro, Aomine, Hunter x Hunter, Itachi, and Luffy — ready for your lock screen.</p>
-</section>
+    <section class="search-section page-width" id="search" aria-labelledby="searchTitle">
+      <div class="search-heading">
+        <p class="eyebrow">YOUR NEXT FAVORITE FRAME</p>
+        <h2 id="searchTitle">Search the archive</h2>
+        <p>Look up a character, series, or mood.</p>
+      </div>
+      <form class="wallpaper-search" id="wallpaperSearch">
+        <label class="sr-only" for="wallpaperQuery">Search anime wallpapers</label>
+        <div class="search-controls">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+          <input id="wallpaperQuery" name="query" type="search" maxlength="120" placeholder="Try a character, series, or mood..." required>
+          <button type="submit" id="searchButton" class="button button-primary">Search wallpapers</button>
+        </div>
+        <div class="search-options">
+          <label class="quality-toggle"><input id="fourKOnly" type="checkbox" checked><span class="custom-check" aria-hidden="true"></span> Only show 4K+ <span class="resolution-note">3840 × 2160 minimum</span></label>
+          <p class="search-note">Safe anime-only search powered by Wallhaven. Original-size downloads.</p>
+        </div>
+      </form>
+    </section>
 
-<section class="wallpaper-search-section" aria-label="Search anime wallpapers">
-  <form class="wallpaper-search" id="wallpaperSearch">
-    <label class="mono-label" for="wallpaperQuery">Search the anime wallpaper API</label>
-    <div class="search-controls">
-      <input id="wallpaperQuery" name="query" type="search" maxlength="120" placeholder="Try Itachi, Jujutsu Kaisen, cyberpunk..." required>
-      <button type="submit" id="searchButton">Search anime</button>
-    </div>
-    <label class="quality-toggle"><input id="fourKOnly" type="checkbox" checked> Only show 4K+ (minimum 3840 x 2160)</label>
-    <p class="search-note">Safe anime-only results from Wallhaven. Open or download the original full-resolution image. Run <code>npm start</code> to enable search.</p>
-  </form>
-</section>
+    <section class="gallery-section page-width" id="gallery" aria-labelledby="galleryTitle">
+      <div class="gallery-heading">
+        <div>
+          <p class="eyebrow">PICK YOUR POINT OF VIEW</p>
+          <h2 id="galleryTitle">The collection<span class="brand-period">.</span></h2>
+        </div>
+        <p class="gallery-description">Hand-picked scenes for the screens you live on.</p>
+      </div>
 
-<div class="switch-wrap" id="gallery">
-  <div class="segmented" id="segmented" data-active="mobile">
-    <div class="segmented-indicator"></div>
-    <button class="active" data-target="mobile">📱 Mobile</button>
-    <button data-target="desktop">🖥️ Desktop</button>
-  </div>
-  <div class="filters" id="filters">
-    <button class="chip active" data-cat="all">All</button>
-    <button class="chip" data-cat="shonen">Shonen</button>
-    <button class="chip" data-cat="sports">Sports</button>
-    <button class="chip" data-cat="darkfantasy">Dark / Mysterious</button>
-  </div>
-</div>
+      <div class="gallery-toolbar">
+        <div class="segmented" id="segmented" data-active="mobile" role="group" aria-label="Choose wallpaper format">
+          <div class="segmented-indicator" aria-hidden="true"></div>
+          <button class="active" type="button" data-target="mobile" aria-pressed="true">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="5.25" y="2.25" width="9.5" height="15.5" rx="2"></rect><path d="M8.5 14.5h3"></path></svg>
+            Phone
+          </button>
+          <button type="button" data-target="desktop" aria-pressed="false">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.25" y="3" width="15.5" height="11" rx="1.5"></rect><path d="M7 17h6m-3-3v3"></path></svg>
+            Desktop
+          </button>
+        </div>
+        <div class="filters" id="filters" aria-label="Filter wallpaper collection">
+          <button class="chip active" type="button" data-cat="all">Everything</button>
+          <button class="chip" type="button" data-cat="shonen">Shonen</button>
+          <button class="chip" type="button" data-cat="sports">Sports</button>
+          <button class="chip" type="button" data-cat="darkfantasy">Dark worlds</button>
+        </div>
+      </div>
 
-<section class="gallery">
-  <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
-  <div class="grid search-results" id="searchResults"></div>
-  <button class="load-more" id="loadMore" type="button" hidden>Load more wallpapers</button>
-  <div class="grid mobile visible" id="grid-mobile"></div>
-  <div class="grid desktop" id="grid-desktop"></div>
-</section>
+      <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+      <div class="grid search-results" id="searchResults"></div>
+      <button class="button button-secondary load-more" id="loadMore" type="button" hidden>Load more wallpapers</button>
+      <div class="grid mobile visible" id="grid-mobile"></div>
+      <div class="grid desktop" id="grid-desktop"></div>
+    </section>
 
-<footer>
-  <span class="jp">アニメ</span> ANIWALLZ — built for fans who never close the tab.
-</footer>
+    <section class="closing-note page-width" id="about">
+      <span class="closing-rule"></span>
+      <p>Find your frame.<br><strong>Make it yours.</strong></p>
+      <span class="closing-aside">ANIWALLZ / EST. FOR FANS</span>
+    </section>
+  </main>
 
-<script src="scripts.js" defer></script>
+  <footer class="site-footer">
+    <a class="brand" href="#" aria-label="Aniwallz home">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span>ANIWALLZ<span class="brand-period">.</span></span>
+    </a>
+    <p>Made for the scenes that stay with you.</p>
+    <span class="footer-index">ANIME WALLPAPER ARCHIVE · 2026</span>
+  </footer>
+
+  <script src="scripts.js" defer></script>
 </body>
 </html>
