@@ -17,19 +17,52 @@ const contentTypes = {
   '.svg': 'image/svg+xml'
 };
 
-function respondJson(response, status, payload){
+function respondJson(response, status, payload, headers = {}){
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'X-Content-Type-Options': 'nosniff'
+    'X-Content-Type-Options': 'nosniff',
+    ...headers
   });
   response.end(JSON.stringify(payload));
 }
 
+function getApiCorsHeaders(request){
+  if(!request.headers.origin) return {};
+  try{
+    const origin = new URL(request.headers.origin);
+    const requestHost = (request.headers.host || '').split(':')[0];
+    const localHosts = new Set(['localhost','127.0.0.1','::1']);
+    const localOrigin = ['http:','https:'].includes(origin.protocol) &&
+      localHosts.has(origin.hostname) && localHosts.has(requestHost);
+    const originCodespace = origin.hostname.match(/^(.+)-\d+\.app\.github\.dev$/);
+    const requestCodespace = requestHost.match(/^(.+)-\d+\.app\.github\.dev$/);
+    const sameCodespace = origin.protocol === 'https:' && originCodespace &&
+      requestCodespace && originCodespace[1] === requestCodespace[1];
+    if(!localOrigin && !sameCodespace) return {};
+    return {
+      'Access-Control-Allow-Origin':origin.origin,
+      'Access-Control-Allow-Credentials':'true',
+      'Access-Control-Allow-Methods':'GET, OPTIONS',
+      'Access-Control-Allow-Headers':'Content-Type',
+      'Access-Control-Expose-Headers':'X-Aniwallz-Proxy',
+      'Vary':'Origin'
+    };
+  }catch{
+    return {};
+  }
+}
+
 async function handleWallhavenSearch(request, response, requestUrl){
+  const corsHeaders = getApiCorsHeaders(request);
+  if(request.method === 'OPTIONS'){
+    if(!corsHeaders['Access-Control-Allow-Origin']) return respondJson(response,403,{error:'Origin not allowed'});
+    response.writeHead(204,corsHeaders);
+    return response.end();
+  }
   if(request.method !== 'GET'){
     response.setHeader('Allow','GET');
-    return respondJson(response,405,{error:'Method not allowed'});
+    return respondJson(response,405,{error:'Method not allowed'},corsHeaders);
   }
 
   const query = requestUrl.searchParams.get('q')?.trim() || '';
@@ -37,7 +70,7 @@ async function handleWallhavenSearch(request, response, requestUrl){
   const resolution = requestUrl.searchParams.get('atleast');
   if(!query || query.length > 120 || !Number.isInteger(page) || page < 1 || page > 1000 ||
     (resolution && !allowedResolutions.has(resolution))){
-    return respondJson(response,400,{error:'Invalid wallpaper search parameters'});
+    return respondJson(response,400,{error:'Invalid wallpaper search parameters'},corsHeaders);
   }
 
   const upstreamUrl = new URL('https://wallhaven.cc/api/v1/search');
@@ -57,12 +90,13 @@ async function handleWallhavenSearch(request, response, requestUrl){
       'Content-Type':'application/json; charset=utf-8',
       'Cache-Control':'no-store',
       'X-Content-Type-Options':'nosniff',
-      'X-Aniwallz-Proxy':'wallhaven'
+      'X-Aniwallz-Proxy':'wallhaven',
+      ...corsHeaders
     });
     response.end(body);
   }catch(error){
     console.error('Wallhaven proxy request failed:',error.name);
-    respondJson(response,502,{error:'Wallpaper provider request failed'});
+    respondJson(response,502,{error:'Wallpaper provider request failed'},corsHeaders);
   }
 }
 

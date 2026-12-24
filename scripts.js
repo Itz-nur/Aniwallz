@@ -1,5 +1,13 @@
   const root = document.documentElement;
   const themeToggle = document.getElementById('themeToggle');
+  function getApiBaseUrl(){
+    const {hostname,protocol} = window.location;
+    const codespace = hostname.match(/^(.+)-\d+(\.app\.github\.dev)$/);
+    if(codespace) return `${protocol}//${codespace[1]}-3000${codespace[2]}`;
+    if(hostname === 'localhost' || hostname === '127.0.0.1') return `${protocol}//${hostname}:3000`;
+    return '';
+  }
+  const apiBaseUrl = getApiBaseUrl();
   let theme = 'dark';
   themeToggle.addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
@@ -210,7 +218,7 @@
     actions.className = 'art-actions';
     const download = document.createElement('a');
     download.className = 'icon-btn';
-    download.href = `/api/wallhaven/download?url=${encodeURIComponent(imageUrl)}&id=${encodeURIComponent(w.id || 'wallpaper')}&ext=${extension}`;
+    download.href = `${apiBaseUrl}/api/wallhaven/download?url=${encodeURIComponent(imageUrl)}&id=${encodeURIComponent(w.id || 'wallpaper')}&ext=${extension}`;
     download.download = `aniwallz-${w.id || 'wallpaper'}.${extension}`;
     download.title = 'Download original wallpaper';
     download.setAttribute('aria-label','Download original wallpaper');
@@ -261,11 +269,11 @@
     loadMore.disabled = true;
     searchStatus.textContent = append ? 'Loading more wallpapers...' : 'Searching safe anime wallpapers...';
     try{
-      const response = await fetch(`/api/wallhaven/search?${params}`);
+      const response = await fetch(`${apiBaseUrl}/api/wallhaven/search?${params}`,{credentials:'include'});
       if(!response.ok){
         const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
         if(response.status === 404 && !isWallhavenResponse){
-          throw new Error('The search API is not running here. Run `npm start` in the project folder, then open http://localhost:3000.');
+          throw new Error('The search API route is missing. In Codespaces, run `npm start` and open forwarded port 3000 from the Ports panel. Locally, open http://localhost:3000.');
         }
         throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
       }
