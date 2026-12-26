@@ -284,7 +284,7 @@
       if(!response.ok){
         const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
         if(response.status === 404 && !isWallhavenResponse){
-          throw new Error('The search API route is missing. In Codespaces, run `npm start` and open forwarded port 3000 from the Ports panel. Locally, open http://localhost:3000.');
+          throw new Error('The search API route is missing. Redeploy the site or run `npm start` locally.');
         }
         throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
       }

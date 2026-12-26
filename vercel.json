@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/wallhaven/*.js": {
+      "runtime": "nodejs20.x",
+      "maxDuration": 30
+    }
+  }
+}
