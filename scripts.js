@@ -154,6 +154,7 @@
   let apiPage = 1;
   let apiLastPage = 1;
   let latestSearch = 0;
+  let activeSearchQuery = '';
   updateGalleryView();
 
   function updateGalleryView(){
@@ -263,36 +264,54 @@
     });
   }
 
+  function getSearchQueries(query){
+    const normalizedQuery = query.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    if(normalizedQuery === 'zom 100' || normalizedQuery === 'zom 100 bucket list of the dead' ||
+      normalizedQuery === 'bucket list of the dead'){
+      return [...new Set([query,'ZOM 100','Bucket List of the Dead'])];
+    }
+    return [query];
+  }
+
   async function loadApiPage(page, append = false){
     const searchId = latestSearch;
-    const query = wallpaperQuery.value.trim();
-    const params = new URLSearchParams({
-      q: query,
-      categories: '010',
-      purity: '100',
-      sorting: 'relevance',
-      page: String(page)
-    });
-    if(fourKOnly.checked){
-      params.set('atleast',segmented.dataset.active === 'mobile' ? '2160x3840' : '3840x2160');
-    }
+    const queries = append ? [activeSearchQuery] : getSearchQueries(wallpaperQuery.value.trim());
     searchButton.disabled = true;
     loadMore.disabled = true;
     searchStatus.textContent = append ? 'Loading more wallpapers...' : 'Searching safe anime wallpapers...';
     try{
-      const response = await fetch(`${apiBaseUrl}/api/wallhaven/search?${params}`,{credentials:'include'});
-      if(!response.ok){
-        const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
-        if(response.status === 404 && !isWallhavenResponse){
-          throw new Error('The search API route is missing. Redeploy the site or run `npm start` locally.');
+      let result;
+      let validWallpapers = [];
+      let matchedQuery = queries[0];
+      for(const query of queries){
+        const params = new URLSearchParams({
+          q: query,
+          categories: '010',
+          purity: '100',
+          sorting: 'relevance',
+          page: String(page)
+        });
+        if(fourKOnly.checked){
+          params.set('atleast',segmented.dataset.active === 'mobile' ? '2160x3840' : '3840x2160');
         }
-        throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
+        const response = await fetch(`${apiBaseUrl}/api/wallhaven/search?${params}`,{credentials:'include'});
+        if(!response.ok){
+          const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
+          if(response.status === 404 && !isWallhavenResponse){
+            throw new Error('The search API route is missing. Redeploy the site or run `npm start` locally.');
+          }
+          throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
+        }
+        result = await response.json();
+        if(!Array.isArray(result.data)) throw new Error('Wallhaven returned an unexpected response');
+        if(searchId !== latestSearch) return;
+        validWallpapers = result.data.filter(wallpaper => wallhavenImageUrl(wallpaper.path));
+        matchedQuery = query;
+        if(validWallpapers.length || query === queries[queries.length - 1]) break;
       }
-      const result = await response.json();
-      if(!Array.isArray(result.data)) throw new Error('Wallhaven returned an unexpected response');
       if(searchId !== latestSearch) return;
 
-      const validWallpapers = result.data.filter(wallpaper => wallhavenImageUrl(wallpaper.path));
+      activeSearchQuery = matchedQuery;
       apiWallpapers = append ? apiWallpapers.concat(validWallpapers) : validWallpapers;
       apiPage = page;
       apiLastPage = Number(result.meta?.last_page) || page;

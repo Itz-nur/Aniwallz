@@ -79,12 +79,30 @@
         <label class="sr-only" for="wallpaperQuery">Search anime wallpapers</label>
         <div class="search-controls">
           <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
-          <input id="wallpaperQuery" name="query" type="search" maxlength="120" placeholder="Try a character, series, or mood..." required>
+          <input id="wallpaperQuery" name="query" type="search" maxlength="120" placeholder="Try a character, series, or mood..." list="animeSuggestions" aria-describedby="searchHelp" required>
+          <datalist id="animeSuggestions">
+            <option value="ZOM 100: Bucket List of the Dead"></option>
+            <option value="Attack on Titan"></option>
+            <option value="Bleach"></option>
+            <option value="Chainsaw Man"></option>
+            <option value="Demon Slayer"></option>
+            <option value="Frieren: Beyond Journey's End"></option>
+            <option value="Haikyu!!"></option>
+            <option value="Hunter x Hunter"></option>
+            <option value="Jujutsu Kaisen"></option>
+            <option value="My Hero Academia"></option>
+            <option value="Naruto"></option>
+            <option value="One Piece"></option>
+            <option value="Solo Leveling"></option>
+            <option value="Spy x Family"></option>
+            <option value="The Apothecary Diaries"></option>
+            <option value="Tokyo Ghoul"></option>
+          </datalist>
           <button type="submit" id="searchButton" class="button button-primary">Search wallpapers</button>
         </div>
         <div class="search-options">
-          <label class="quality-toggle"><input id="fourKOnly" type="checkbox" checked><span class="custom-check" aria-hidden="true"></span> Only show 4K+ <span class="resolution-note">3840 × 2160 minimum</span></label>
-          <p class="search-note">Safe anime-only search powered by Wallhaven. Run <code>npm start</code>; in Codespaces, open forwarded port <code>3000</code>.</p>
+          <label class="quality-toggle"><input id="fourKOnly" type="checkbox"><span class="custom-check" aria-hidden="true"></span> Only show 4K+ <span class="resolution-note">3840 × 2160 minimum</span></label>
+          <p class="search-note" id="searchHelp">Start typing for anime suggestions. Safe anime-only search powered by Wallhaven. Run <code>npm start</code>; in Codespaces, open forwarded port <code>3000</code>.</p>
         </div>
       </form>
     </section>
