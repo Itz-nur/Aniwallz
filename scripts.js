@@ -155,6 +155,7 @@
   let apiLastPage = 1;
   let latestSearch = 0;
   let activeSearchQuery = '';
+  let activeDanbooruQuery = '';
   updateGalleryView();
 
   function updateGalleryView(){
@@ -166,10 +167,13 @@
     filters.hidden = isSearchActive;
   }
 
-  function wallhavenImageUrl(value){
+  function wallpaperImageUrl(value){
     try{
       const url = new URL(value);
-      if(url.protocol !== 'https:' || !(url.hostname === 'wallhaven.cc' || url.hostname.endsWith('.wallhaven.cc'))) return null;
+      const wallhavenImage = (url.hostname === 'wallhaven.cc' || url.hostname.endsWith('.wallhaven.cc')) &&
+        url.pathname.startsWith('/full/');
+      const danbooruImage = url.hostname === 'cdn.donmai.us' && url.pathname.startsWith('/original/');
+      if(url.protocol !== 'https:' || (!wallhavenImage && !danbooruImage)) return null;
       return url.href;
     }catch{
       return null;
@@ -177,7 +181,7 @@
   }
 
   function buildApiCard(w, type){
-    const imageUrl = wallhavenImageUrl(w.path);
+    const imageUrl = wallpaperImageUrl(w.path);
     if(!imageUrl) return null;
 
     const width = Number(w.dimension_x);
@@ -245,7 +249,7 @@
     heading.textContent = safeTitle;
     const tag = document.createElement('span');
     tag.className = 'tag';
-    tag.textContent = `${isFourK ? '4K+ · ' : ''}${resolution}`;
+    tag.textContent = `${w.source === 'danbooru' ? 'Danbooru · ' : ''}${isFourK ? '4K+ · ' : ''}${resolution}`;
     meta.append(heading,tag);
     card.appendChild(meta);
     return card;
@@ -273,53 +277,89 @@
     return [query];
   }
 
+  async function searchProviderPage(provider,page,append,searchId){
+    const isDanbooru = provider === 'danbooru';
+    const queryState = isDanbooru ? activeDanbooruQuery : activeSearchQuery;
+    const queries = append
+      ? [queryState || wallpaperQuery.value.trim()]
+      : getSearchQueries(wallpaperQuery.value.trim());
+    if(isDanbooru) activeDanbooruQuery = queries[0];
+    else activeSearchQuery = queries[0];
+
+    let matchedQuery = queries[0];
+    for(const query of queries){
+      const params = new URLSearchParams({q:query,page:String(page)});
+      if(fourKOnly.checked){
+        params.set('atleast',segmented.dataset.active === 'mobile' ? '2160x3840' : '3840x2160');
+      }
+      const route = isDanbooru ? '/api/danbooru/search' : '/api/wallhaven/search';
+      const response = await fetch(`${apiBaseUrl}${route}?${params}`,{credentials:'include'});
+      if(!response.ok){
+        if(response.status === 404 && !isDanbooru && response.headers.get('X-Aniwallz-Proxy') !== 'wallhaven'){
+          throw new Error('The Wallhaven search API route is missing. Redeploy the site or run `npm start` locally.');
+        }
+        throw new Error(`${isDanbooru ? 'Danbooru' : 'Wallhaven'} search returned HTTP ${response.status}`);
+      }
+      const result = await response.json();
+      if(!Array.isArray(result.data)) throw new Error(`${isDanbooru ? 'Danbooru' : 'Wallhaven'} returned an unexpected response`);
+      if(searchId !== latestSearch) return null;
+
+      const validWallpapers = result.data.filter(wallpaper => {
+        const width = Number(wallpaper.dimension_x);
+        const height = Number(wallpaper.dimension_y);
+        const isFourK = Number.isFinite(width) && Number.isFinite(height) &&
+          Math.max(width,height) >= 3840 && Math.min(width,height) >= 2160;
+        return wallpaperImageUrl(wallpaper.path) && (!fourKOnly.checked || isFourK);
+      });
+      matchedQuery = query;
+      if(validWallpapers.length || query === queries[queries.length - 1]){
+        if(isDanbooru) activeDanbooruQuery = matchedQuery;
+        else activeSearchQuery = matchedQuery;
+        return {
+          data:validWallpapers.map(wallpaper => ({...wallpaper,source:isDanbooru ? 'danbooru' : 'wallhaven'})),
+          lastPage:Number(result.meta?.last_page) || page
+        };
+      }
+    }
+    return {data:[],lastPage:page};
+  }
+
   async function loadApiPage(page, append = false){
     const searchId = latestSearch;
-    const queries = append ? [activeSearchQuery] : getSearchQueries(wallpaperQuery.value.trim());
     searchButton.disabled = true;
     loadMore.disabled = true;
     searchStatus.textContent = append ? 'Loading more wallpapers...' : 'Searching safe anime wallpapers...';
     try{
-      let result;
-      let validWallpapers = [];
-      let matchedQuery = queries[0];
-      for(const query of queries){
-        const params = new URLSearchParams({
-          q: query,
-          categories: '010',
-          purity: '100',
-          sorting: 'relevance',
-          page: String(page)
-        });
-        if(fourKOnly.checked){
-          params.set('atleast',segmented.dataset.active === 'mobile' ? '2160x3840' : '3840x2160');
-        }
-        const response = await fetch(`${apiBaseUrl}/api/wallhaven/search?${params}`,{credentials:'include'});
-        if(!response.ok){
-          const isWallhavenResponse = response.headers.get('X-Aniwallz-Proxy') === 'wallhaven';
-          if(response.status === 404 && !isWallhavenResponse){
-            throw new Error('The search API route is missing. Redeploy the site or run `npm start` locally.');
-          }
-          throw new Error(`${isWallhavenResponse ? 'Wallhaven search' : 'Search API'} returned HTTP ${response.status}`);
-        }
-        result = await response.json();
-        if(!Array.isArray(result.data)) throw new Error('Wallhaven returned an unexpected response');
-        if(searchId !== latestSearch) return;
-        validWallpapers = result.data.filter(wallpaper => wallhavenImageUrl(wallpaper.path));
-        matchedQuery = query;
-        if(validWallpapers.length || query === queries[queries.length - 1]) break;
-      }
+      if(!append) apiLastPage = 1;
+      const results = await Promise.allSettled([
+        searchProviderPage('wallhaven',page,append,searchId),
+        searchProviderPage('danbooru',page,append,searchId)
+      ]);
       if(searchId !== latestSearch) return;
 
-      activeSearchQuery = matchedQuery;
-      apiWallpapers = append ? apiWallpapers.concat(validWallpapers) : validWallpapers;
+      const providerResults = [];
+      const providerErrors = [];
+      results.forEach((result,index) => {
+        if(result.status === 'fulfilled' && result.value){
+          providerResults.push(result.value);
+          apiLastPage = Math.max(apiLastPage,result.value.lastPage);
+        }else if(result.status === 'rejected'){
+          providerErrors.push(`${index === 0 ? 'Wallhaven' : 'Danbooru'} unavailable: ${result.reason.message}`);
+        }
+      });
+      if(!providerResults.length) throw new Error(providerErrors.join('; ') || 'No wallpaper providers returned results');
+
+      const pageWallpapers = providerResults.flatMap(result => result.data);
+      const allWallpapers = append ? apiWallpapers.concat(pageWallpapers) : pageWallpapers;
+      apiWallpapers = [...new Map(allWallpapers.map(wallpaper => [wallpaper.path,wallpaper])).values()];
       apiPage = page;
-      apiLastPage = Number(result.meta?.last_page) || page;
       renderApiWallpapers(append);
       loadMore.hidden = apiPage >= apiLastPage;
+      const sources = [...new Set(apiWallpapers.map(wallpaper => wallpaper.source === 'danbooru' ? 'Danbooru' : 'Wallhaven'))];
+      const providerNotice = providerErrors.length ? ` ${providerErrors.join('. ')}.` : '';
       searchStatus.textContent = apiWallpapers.length
-        ? `Showing ${apiWallpapers.length} safe anime wallpaper${apiWallpapers.length === 1 ? '' : 's'}${fourKOnly.checked ? ' at 4K+' : ''}.`
-        : `No matching anime wallpapers${fourKOnly.checked ? ' at 4K+' : ''}. Try another search or turn off the 4K filter.`;
+        ? `Showing ${apiWallpapers.length} safe anime wallpaper${apiWallpapers.length === 1 ? '' : 's'}${fourKOnly.checked ? ' at 4K+' : ''} from ${sources.join(' and ')}.${providerNotice}`
+        : `No matching safe anime wallpapers${fourKOnly.checked ? ' at 4K+' : ''}.${providerNotice} Try another search or turn off the 4K filter.`;
     }catch(error){
       if(searchId !== latestSearch) return;
       searchStatus.textContent = `Search failed: ${error.message}${error.message === 'Failed to fetch' ? '. Check your connection and try again.' : ''}`;

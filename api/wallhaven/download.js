@@ -13,9 +13,11 @@ module.exports = async function handler(request,response){
 
   const imageId = typeof request.query.id === 'string' ? request.query.id : 'wallpaper';
   const extension = typeof request.query.ext === 'string' ? request.query.ext : 'jpg';
+  const wallhavenImage = (imageUrl.hostname === 'wallhaven.cc' || imageUrl.hostname.endsWith('.wallhaven.cc')) &&
+    imageUrl.pathname.startsWith('/full/');
+  const danbooruImage = imageUrl.hostname === 'cdn.donmai.us' && imageUrl.pathname.startsWith('/original/');
   if(imageUrl.protocol !== 'https:' ||
-    !(imageUrl.hostname === 'wallhaven.cc' || imageUrl.hostname.endsWith('.wallhaven.cc')) ||
-    !imageUrl.pathname.startsWith('/full/') ||
+    (!wallhavenImage && !danbooruImage) ||
     !/^[a-zA-Z0-9_-]{1,64}$/.test(imageId) ||
     !/^(jpe?g|png|webp|avif)$/i.test(extension)){
     return response.status(400).json({error:'Invalid image download parameters'});

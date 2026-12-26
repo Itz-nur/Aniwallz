@@ -2,6 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const {Readable,pipeline} = require('node:stream');
+const {searchDanbooru} = require('./lib/danbooru-search');
 
 const root = __dirname;
 const publicFiles = new Set(['index.html','styles.css','scripts.js']);
@@ -103,6 +104,28 @@ async function handleWallhavenSearch(request, response, requestUrl){
   }
 }
 
+async function handleDanbooruSearch(request,response,requestUrl){
+  if(request.method !== 'GET'){
+    response.setHeader('Allow','GET');
+    return respondJson(response,405,{error:'Method not allowed'});
+  }
+
+  const query = requestUrl.searchParams.get('q')?.trim() || '';
+  const page = Number(requestUrl.searchParams.get('page') || 1);
+  const resolution = requestUrl.searchParams.get('atleast') || '';
+  if(!query || query.length > 120 || !Number.isInteger(page) || page < 1 || page > 100 ||
+    (resolution && !allowedResolutions.has(resolution))){
+    return respondJson(response,400,{error:'Invalid wallpaper search parameters'});
+  }
+
+  try{
+    respondJson(response,200,await searchDanbooru(query,page,resolution));
+  }catch(error){
+    console.error('Danbooru search failed:',error.name);
+    respondJson(response,502,{error:'Danbooru search is temporarily unavailable'});
+  }
+}
+
 async function handleWallhavenDownload(request,response,requestUrl){
   if(request.method !== 'GET'){
     response.setHeader('Allow','GET');
@@ -117,9 +140,11 @@ async function handleWallhavenDownload(request,response,requestUrl){
   }
   const imageId = requestUrl.searchParams.get('id') || 'wallpaper';
   const extension = requestUrl.searchParams.get('ext') || 'jpg';
+  const wallhavenImage = (imageUrl.hostname === 'wallhaven.cc' || imageUrl.hostname.endsWith('.wallhaven.cc')) &&
+    imageUrl.pathname.startsWith('/full/');
+  const danbooruImage = imageUrl.hostname === 'cdn.donmai.us' && imageUrl.pathname.startsWith('/original/');
   if(imageUrl.protocol !== 'https:' ||
-    !(imageUrl.hostname === 'wallhaven.cc' || imageUrl.hostname.endsWith('.wallhaven.cc')) ||
-    !imageUrl.pathname.startsWith('/full/') ||
+    (!wallhavenImage && !danbooruImage) ||
     !/^[a-zA-Z0-9_-]{1,64}$/.test(imageId) ||
     !/^(jpe?g|png|webp|avif)$/i.test(extension)){
     return respondJson(response,400,{error:'Invalid image download parameters'});
@@ -189,6 +214,10 @@ function createAniwallzServer(){
     const requestUrl = new URL(request.url || '/',`http://${request.headers.host || 'localhost'}`);
     if(requestUrl.pathname === '/api/wallhaven/search'){
       void handleWallhavenSearch(request,response,requestUrl);
+      return;
+    }
+    if(requestUrl.pathname === '/api/danbooru/search'){
+      void handleDanbooruSearch(request,response,requestUrl);
       return;
     }
     if(requestUrl.pathname === '/api/wallhaven/download'){
