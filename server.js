@@ -31,7 +31,10 @@ function getApiCorsHeaders(request){
   if(!request.headers.origin) return {};
   try{
     const origin = new URL(request.headers.origin);
-    const requestHost = (request.headers.host || '').split(':')[0];
+    const requestHostHeader = request.headers.host || '';
+    const requestHost = requestHostHeader.startsWith('[')
+      ? (requestHostHeader.match(/^\[([^\]]+)\]/)?.[1] || '')
+      : requestHostHeader.split(':')[0];
     const localHosts = new Set(['localhost','127.0.0.1','::1']);
     const localOrigin = ['http:','https:'].includes(origin.protocol) &&
       localHosts.has(origin.hostname) && localHosts.has(requestHost);
@@ -181,20 +184,26 @@ function serveStaticFile(request,response,requestUrl){
   });
 }
 
-const server = http.createServer((request,response) => {
-  const requestUrl = new URL(request.url || '/',`http://${request.headers.host || 'localhost'}`);
-  if(requestUrl.pathname === '/api/wallhaven/search'){
-    void handleWallhavenSearch(request,response,requestUrl);
-    return;
-  }
-  if(requestUrl.pathname === '/api/wallhaven/download'){
-    void handleWallhavenDownload(request,response,requestUrl);
-    return;
-  }
-  serveStaticFile(request,response,requestUrl);
-});
+function createAniwallzServer(){
+  return http.createServer((request,response) => {
+    const requestUrl = new URL(request.url || '/',`http://${request.headers.host || 'localhost'}`);
+    if(requestUrl.pathname === '/api/wallhaven/search'){
+      void handleWallhavenSearch(request,response,requestUrl);
+      return;
+    }
+    if(requestUrl.pathname === '/api/wallhaven/download'){
+      void handleWallhavenDownload(request,response,requestUrl);
+      return;
+    }
+    serveStaticFile(request,response,requestUrl);
+  });
+}
 
-const port = Number(process.env.PORT) || 3000;
-server.listen(port,'0.0.0.0',() => {
-  console.log(`ANIWALLZ server listening on port ${port}`);
-});
+if(require.main === module){
+  const port = Number(process.env.PORT) || 3000;
+  createAniwallzServer().listen(port,'0.0.0.0',() => {
+    console.log(`ANIWALLZ server listening on port ${port}`);
+  });
+}
+
+module.exports = {createAniwallzServer};

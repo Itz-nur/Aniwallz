@@ -9,11 +9,21 @@
   }
   const apiBaseUrl = getApiBaseUrl();
   let theme = 'dark';
+  try{
+    const savedTheme = window.localStorage.getItem('aniwallz-theme');
+    if(savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+  }catch{}
+  root.setAttribute('data-theme',theme);
+  themeToggle.setAttribute('aria-pressed',String(theme === 'light'));
+  themeToggle.setAttribute('aria-label',`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
   themeToggle.addEventListener('click', () => {
     theme = theme === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', theme);
     themeToggle.setAttribute('aria-label',`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
     themeToggle.setAttribute('aria-pressed',String(theme === 'light'));
+    try{
+      window.localStorage.setItem('aniwallz-theme',theme);
+    }catch{}
   });
 
   const filters = document.getElementById('filters');
@@ -144,6 +154,7 @@
   let apiPage = 1;
   let apiLastPage = 1;
   let latestSearch = 0;
+  updateGalleryView();
 
   function updateGalleryView(){
     const target = segmented.dataset.active;
